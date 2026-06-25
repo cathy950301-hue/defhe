@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>留白處。— 個人作品集</title>
+  <style>
+    :root{
+      --bg: #fdfbf7;
+      --text: #33302e;
+      --accent: #0043ff;
+      --max-width: 1000px;
+    }
+    /* Reset */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", "Helvetica Neue", Arial;
+      background: var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      display:flex;
+      justify-content:center;
+      padding-top:68px; /* for fixed header */
+      min-height:100vh;
+    }
+
+    /* Background grain + breathing glow */
+    body::before{
+      content:'';
+      position:fixed;inset:0;pointer-events:none;z-index:0;
+      background: transparent;
+      mix-blend-mode:normal;
+      opacity:0.04;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='f'><feTurbulence baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23f)' opacity='0.8' /></svg>");
+      background-size:cover;
+    }
+    body::after{
+      content:'';
+      position:fixed;inset:-20% -10% -20% -10%;pointer-events:none;z-index:0;
+      background: radial-gradient(40% 30% at 10% 20%, rgba(0,67,255,0.08), transparent 10%),
+                  radial-gradient(30% 25% at 90% 80%, rgba(0,67,255,0.05), transparent 10%);
+      animation: breathe 10s ease-in-out infinite;
+      filter:blur(60px);
+    }
+    @keyframes breathe{
+      0%{transform:scale(1);opacity:0.9}
+      50%{transform:scale(1.05);opacity:1}
+      100%{transform:scale(1);opacity:0.9}
+    }
+
+    .wrap{position:relative;z-index:1;width:100%;max-width:var(--max-width);padding:48px 24px}
+
+    /* Header */
+    header.top{
+      position:fixed;top:0;left:0;right:0;height:60px;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(to bottom, rgba(253,251,247,0.85), rgba(253,251,247,0.6));backdrop-filter: blur(6px);
+      border-bottom:1px solid rgba(0,0,0,0.03);z-index:3
+    }
+    .top .inner{width:100%;max-width:var(--max-width);padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+    .status{font-size:14px;color:var(--text);opacity:0.9}
+    .status .accent{color:var(--accent);font-weight:600;margin-left:10px}
+
+    /* Entrance */
+    .entrance{padding:48px 0 24px}
+    .title{
+      font-size: clamp(40px,6vw,72px);letter-spacing:0.02em;font-weight:700;margin:0 0 12px;color:var(--text);
+      min-height: calc(1.05em * 1.2);
+      white-space:nowrap;overflow:hidden;
+    }
+    .cursor{display:inline-block;width:10px;height:1.1em;background:var(--text);margin-left:6px;vertical-align:middle;opacity:0.9;animation:blink 1s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+    .lead{max-width:640px;color:rgba(51,48,46,0.9);margin:16px 0 0}
+
+    /* Selected Work */
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
+    .item{position:relative;overflow:hidden;border-radius:8px;background:#fff;padding:0}
+    .item img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transition:transform .6s ease;cursor:pointer}
+    .item:hover img{transform:scale(1.03)}
+    .overlay{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;background:transparent;opacity:0;transform:translateY(6px);transition:all .35s ease;z-index:2;pointer-events:none}
+    .item.active .overlay{opacity:1;transform:translateY(0)}
+    .tag{font-size:13px;color:var(--accent);font-weight:700;letter-spacing:0.08em}
+    .mood{font-size:14px;color:white;margin-top:6px;max-width:90%}
+
+    /* About */
+    .about{display:flex;gap:24px;align-items:flex-start;margin-top:56px}
+    .about .portrait{width:220px;height:220px;flex:0 0 220px;border-radius:8px;overflow:hidden}
+    .about .portrait img{width:100%;height:100%;object-fit:cover;display:block}
+    .about .bio{flex:1}
+    .bio p{margin:0 0 12px;color:rgba(51,48,46,0.95)}
+    .contacts{margin-top:8px;display:flex;gap:12px}
+    .chip{padding:8px 12px;border-radius:6px;background:rgba(0,0,0,0.04);font-size:14px}
+
+    /* Postbox */
+    .postbox{margin-top:56px}
+    .postbox textarea{width:100%;min-height:110px;padding:14px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;color:var(--text);resize:vertical}
+    .postbox .send{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 16px;border-radius:8px;border:0;background:var(--accent);color:#fff;font-weight:600;cursor:pointer}
+    .hint{margin-top:12px;color:var(--accent);opacity:0;transition:opacity .5s ease}
+
+    /* Footer spacing */
+    footer{margin-top:80px;padding-bottom:40px;color:rgba(51,48,46,0.6);font-size:13px}
+
+    /* Responsive */
+    @media (max-width:800px){
+      .grid{grid-template-columns:1fr;gap:16px}
+      .about{flex-direction:column}
+      .about .portrait{width:100%;height:100%;aspect-ratio:1/1;flex:none}
+      .wrap{padding:28px}
+      header.top{height:72px}
+    }
+
+    /* small refinements */
+    .section-title{font-size:18px;color:rgba(51,48,46,0.8);font-weight:700;margin-bottom:12px}
+    .item.smaller{transform:scale(0.8);transform-origin:center}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="inner">
+      <div class="status">Status: 正在補眠 ☕</div>
+      <div class="status" style="text-align:right"><span class="accent">FU JEN CATHOLIC UNIVERSITY</span></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main>
+      <section class="entrance">
+        <h1 class="title" id="title"><span id="typed"></span><span class="cursor" aria-hidden></span></h1>
+        <p class="lead">「這裡是我大腦的緩存區。存了一些還算滿意的作品，和幾段被隨機捕捉的生活。隨便看看，不用太嚴肅。」</p>
+      </section>
+
+      <section class="selected">
+        <div class="section-title">Selected Work</div>
+        <div class="grid">
+          <figure class="item smaller">
+            <img src="作品圖/five.jpg" alt="作品一號：卡通插畫">
+            <figcaption class="overlay">
+              <div class="tag">01 / 卡通插畫</div>
+              <div class="mood">又是被熱量拯救的一天。漢堡薯條大亂鬥。</div>
+            </figcaption>
+          </figure>
+
+          <figure class="item smaller">
+            <img src="作品圖/four.jpg" alt="作品二號：人像粉彩">
+            <figcaption class="overlay">
+              <div class="tag">02 / 人像粉彩</div>
+              <div class="mood">用粉彩捕捉一張深邃的臉。畫完也跟著冷靜下來。</div>
+            </figcaption>
+          </figure>
+
+          <figure class="item smaller">
+            <img src="作品圖/three.jpg" alt="作品三號：鉛筆素描">
+            <figcaption class="overlay">
+              <div class="tag">03 / 鉛筆速寫</div>
+              <div class="mood">阿公的專注時刻。麻將之戰，勝負在細節。</div>
+            </figcaption>
+          </figure>
+
+          <figure class="item smaller">
+            <img src="作品圖/two.jpg" alt="作品四號：角色海報仿畫">
+            <figcaption class="overlay">
+              <div class="tag">04 / 角色海報仿畫</div>
+              <div class="mood">小新的大冒險！刺激與活潑。</div>
+            </figcaption>
+          </figure>
+
+          <figure class="item smaller">
+            <img src="作品圖/one.jpg" alt="作品五號：水彩風景">
+            <figcaption class="overlay">
+              <div class="tag">05 / 水彩風景</div>
+              <div class="mood">拱橋、流水與樹蔭。在畫布上虛構一段寧靜的時光。</div>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="about">
+        <div class="portrait"><img src="作品圖/me.jpg" alt="about portrait"></div>
+        <div class="bio">
+          <div class="section-title">About Me</div>
+          <p>輔仁大學 / 學生。<br>喜歡在半夜找靈感，對排版有輕微強迫症。<br>目前正在跟期末考與專題搏鬥，或是在去買咖啡的路上。<br>想找我聊合作、聊廢話，歡迎投遞或透過下方聯絡。</p>
+          <div class="contacts">
+            <div class="chip">Email: cj950330@gmail.com</div>
+            <div class="chip">Instagram: @c1ijaa_
+          </div>
+        </div>
+      </section>
+
+      <section class="postbox">
+        <div class="section-title">Postbox</div>
+        <textarea id="postInput" placeholder="有什麼想說的？（或是推薦我好聽的歌也可以）"></textarea>
+        <div>
+          <button class="send" id="sendBtn">發射！</button>
+        </div>
+        <div class="hint" id="postHint">✨ 收到！我會儘快從期末考的深淵爬出來回覆你。</div>
+      </section>
+
+      <footer>
+        © 留白處。
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // Typing effect for title
+    (function(){
+      const text = '留白處.';
+      const out = document.getElementById('typed');
+      let i = 0;
+      function step(){
+        if(i <= text.length){
+          out.textContent = text.slice(0,i);
+          i++;
+          setTimeout(step, 160 + Math.random()*90);
+        }
+      }
+      // start after small delay
+      setTimeout(step, 500);
+    })();
+
+    // Image hover to show overlay with 5s auto-hide
+    (function(){
+      const items = document.querySelectorAll('.item');
+      let hideTimeout;
+      items.forEach(item => {
+        item.addEventListener('mouseenter', ()=>{
+          clearTimeout(hideTimeout);
+          item.classList.add('active');
+          // Auto hide after 5s
+          hideTimeout = setTimeout(()=>{
+            item.classList.remove('active');
+          }, 5000);
+        });
+        item.addEventListener('mouseleave', ()=>{
+          clearTimeout(hideTimeout);
+          item.classList.remove('active');
+        });
+      });
+    })();
+
+    // Postbox interaction
+    (function(){
+      const btn = document.getElementById('sendBtn');
+      const input = document.getElementById('postInput');
+      const hint = document.getElementById('postHint');
+      btn.addEventListener('click', ()=>{
+        input.value='';
+        hint.style.opacity=0;
+        // fade in
+        setTimeout(()=>{hint.style.opacity=1},60);
+        // optionally hide after a while
+        setTimeout(()=>{hint.style.opacity=0},6000);
+      });
+    })();
+  </script>
+</body>
+</html>
